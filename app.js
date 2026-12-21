@@ -183,12 +183,13 @@ const connections = [
 async function setupLandmarker() {
   if (landmarker) return landmarker;
 
-  if (typeof FilesetResolver === "undefined" ||
-      typeof HandLandmarker === "undefined") {
-    throw new Error("MediaPipe kitabxanası yüklənmədi.");
-  }
+  statusEl.textContent = "AI modeli yüklənir...";
 
-  const vision = await FilesetResolver.forVisionTasks(
+  const mp = await import(
+    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm"
+  );
+
+  const vision = await mp.FilesetResolver.forVisionTasks(
     "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
   );
 
@@ -202,27 +203,35 @@ async function setupLandmarker() {
   };
 
   try {
-    landmarker = await HandLandmarker.createFromOptions(vision, {
-      ...options,
-      baseOptions: {
-        ...options.baseOptions,
-        delegate: "GPU"
+    landmarker = await mp.HandLandmarker.createFromOptions(
+      vision,
+      {
+        ...options,
+        baseOptions: {
+          ...options.baseOptions,
+          delegate: "GPU"
+        }
       }
-    });
+    );
   } catch (error) {
-    console.warn("GPU işləmədi. CPU yoxlanılır.", error);
+    console.warn("GPU işləmədi, CPU yoxlanılır:", error);
 
-    landmarker = await HandLandmarker.createFromOptions(vision, {
-      ...options,
-      baseOptions: {
-        ...options.baseOptions,
-        delegate: "CPU"
+    landmarker = await mp.HandLandmarker.createFromOptions(
+      vision,
+      {
+        ...options,
+        baseOptions: {
+          ...options.baseOptions,
+          delegate: "CPU"
+        }
       }
-    });
+    );
   }
 
   return landmarker;
 }
+
+  
 
 function drawResults(result) {
   const w = video.videoWidth;
