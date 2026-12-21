@@ -1,0 +1,13 @@
+UZ ASKARLAMA PROQRAMI
+
+Bu proqram kompüter kamerasını açır, görüntüdə insan üzlərini tapır,
+üzlərin ətrafına yaşıl çərçivə çəkir və sayını göstərir.
+
+Quraşdırma:
+1. Python 3 quraşdırın.
+2. Terminal/CMD açıb yazın: pip install opencv-python
+3. Proqramın olduğu qovluqda yazın: python uz_askarlama.py
+4. Kameranın pəncərəsində Q düyməsi ilə çıxın.
+
+Qeyd: Bu proqram insanın kimliyini müəyyən etmir. Yalnız üz aşkarlayır.
+Görüntüləri saxlamır.
