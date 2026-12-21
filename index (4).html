@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101a3a" />
+  <title>AI SignClass — Azərbaycan işarə dili</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="AI SignClass ana səhifə">
+      <span class="brand-mark">✋</span><span>AI <b>SignClass</b></span>
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Menyunu aç">☰</button>
+    <nav id="navLinks">
+      <a href="#home" class="active">Ana səhifə</a><a href="#learn">Öyrən</a><a href="#camera">Kamera</a><a href="#quiz">Test</a><a href="#about">Layihə</a>
+    </nav>
+    <a class="nav-cta" href="#camera">Başla <span>↗</span></a>
+  </header>
+
+  <main>
+    <section class="camera-section" id="camera" style="margin-top:0">
+      <div class="section camera-layout">
+        <div class="camera-copy"><div class="eyebrow light">CANLI KAMERA MƏŞQİ</div><h2>İşarəni göstər.<br><span>Mətnə çevir.</span></h2><p>Kamera icazəsi verdikdə sistem əlini aşkar edib 21 əsas nöqtəni göstərə bilər. Nümunə yazdıqdan sonra sistem statik hərfləri tanımağa çalışır.</p><ul><li>✓ Brauzerdə kamera görüntüsü</li><li>✓ Əlin əsas nöqtələrinin izlənməsi</li><li>✓ Növbəti mərhələ üçün nümunə toplama</li></ul></div>
+        <div class="camera-panel">
+          <div class="camera-head"><span><i class="live-dot"></i> Kamera laboratoriyası</span><span class="camera-status" id="cameraStatus">Hazırdır</span></div>
+          <div class="video-wrap"><video id="webcam" autoplay playsinline muted></video><canvas id="overlay"></canvas><div class="camera-placeholder" id="cameraPlaceholder"><div>📷</div><b>Kamera hələ aktiv deyil</b><span>Başlamaq üçün düyməyə toxun</span></div></div>
+          <div class="camera-controls"><button class="button primary" id="startCamera">Kameranı başlat</button><button class="button dark-ghost" id="stopCamera" disabled>Dayandır</button></div>
+          <div style="color:#fff;margin-top:12px;font-size:13px">Tanınan hərf: <strong id="prediction" style="font-size:30px;color:#5de0bd">—</strong></div>
+          <textarea id="outText" rows="3" placeholder="Tərcümə olunan mətn burada görünəcək" aria-label="Tərcümə mətni" style="width:100%;margin-top:10px;padding:12px;border-radius:12px;border:0;font:700 20px Manrope,Arial"></textarea>
+          <div class="camera-controls" style="flex-wrap:wrap">
+            <button class="button dark-ghost" id="addSpace">Boşluq</button>
+            <button class="button dark-ghost" id="backspace">⌫ Sil</button>
+            <button class="button dark-ghost" id="clearText">Təmizlə</button>
+            <button class="button dark-ghost" id="copyText">Kopyala</button>
+          </div>
+          <p class="camera-help">Hərfi 1 saniyə saxlayın. Eyni hərfi təkrar yazmaq üçün əli bir anlıq çəkin. Əli 2 saniyə çəksəniz, boşluq qoyulur.</p>
+          <p class="camera-help" style="font-size:13px"><label><input type="checkbox" id="wordMode"> Söz rejimi (hərəkətli jestlər)</label></p>
+          <input id="wordName" placeholder="Söz və ya ifadə (məs. salam)" aria-label="Söz" style="width:100%;padding:11px;border-radius:10px;border:0">
+          <div class="camera-controls"><button class="button dark-ghost" id="recordWord">Jest yaz</button><button class="button dark-ghost" id="deleteWord">Sözü sil</button></div>
+          <p class="camera-help" id="wordInfo"></p>
+          <p class="camera-help">Hazır əlifba: AzSLD bazasının <b>AzSLD_Fingerspelling.zip</b> faylını (553 MB) <a style="color:#5de0bd" href="https://zenodo.org/records/14222948" target="_blank" rel="noopener">Zenodo-dan</a> endirin və burada seçin.</p>
+          <input type="file" id="zipFile" accept=".zip" style="color:#fff;width:100%">
+          <p class="camera-help" id="zipInfo"></p>
+          <p class="camera-help">Tanıma üçün hərfləri öyrədin:</p>
+          <div class="camera-controls" style="flex-wrap:wrap;align-items:center">
+            <select id="trainLetter" aria-label="Öyrədiləcək hərf" style="padding:10px;border-radius:10px"></select>
+            <button class="button dark-ghost" id="recordSample">Nümunə yaz</button>
+            <button class="button dark-ghost" id="deleteSample">Nümunəni sil</button>
+            <button class="button dark-ghost" id="exportSamples">Faylı endir</button>
+          </div>
+          <p class="camera-help" id="sampleInfo"></p>
+          <p class="camera-help" id="cameraHelp">Kamera yalnız sənin icazənlə aktivləşir. HTTPS və ya localhost tələb olunur.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="hero section" id="home">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse"></span> İNKLÜZİV TƏHSİL ÜÇÜN AĞILLI PLATFORM</div>
+        <h1>Ünsiyyət üçün<br><span>yeni imkanlar</span></h1>
+        <p class="hero-text">Azərbaycan işarə dilini öyrən, əlifbanı kəşf et və kamera ilə əl hərəkətlərini sına. Hər kəs üçün daha əlçatan təhsil.</p>
+        <div class="hero-actions"><a class="button primary" href="#learn">Öyrənməyə başla <span>→</span></a><a class="button ghost" href="#camera">Kameranı yoxla <span>↗</span></a></div>
+        <div class="hero-note"><span class="avatar-stack"><i>🤟</i><i>📚</i><i>💙</i></span><span>Öyrənmə, məşq və inklüzivlik bir platformada</span></div>
+      </div>
+      <div class="hero-art">
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+        <div class="hand-card"><div class="hand-emoji">🤟</div><div class="hand-caption">Əllərinlə danış</div><div class="hand-sub">İşarə dili • Ünsiyyət • İmkan</div></div>
+        <div class="float-chip chip-top"><span class="chip-icon">✦</span><span><b>Öyrən</b><small>Yeni işarələr</small></span></div>
+        <div class="float-chip chip-bottom"><span class="chip-icon">◎</span><span><b>Kəşf et</b><small>Kamera ilə məşq</small></span></div>
+        <div class="spark spark-one">✦</div><div class="spark spark-two">✧</div>
+      </div>
+    </section>
+
+    <section class="stats section">
+      <div><strong>32</strong><span>Azərbaycan əlifbasının hərfi</span></div>
+      <div><strong>3</strong><span>Öyrənmə mərhələsi</span></div>
+      <div><strong>1</strong><span>Ortaq məqsəd — əlçatan ünsiyyət</span></div>
+    </section>
+
+    <section class="section learn-section" id="learn">
+      <div class="section-heading"><div><div class="eyebrow">ÖYRƏNMƏ MƏRKƏZİ</div><h2>İşarə dilini <span>addım-addım</span> öyrən</h2></div><p>Əlifbadan başla, hərfləri məşq et və biliklərini test et.</p></div>
+      <div class="learning-grid">
+        <article class="learning-card featured">
+          <div class="card-top"><span class="card-icon">🔤</span><span class="tag">Başlanğıc</span></div>
+          <h3>Azərbaycan əlifbası</h3><p>Hərflərlə tanış ol və əl formalarını öyrənmək üçün məşq et.</p><a href="#alphabet">Əlifbaya bax <b>→</b></a>
+          <div class="letter-art">A Ə B C Ç</div>
+        </article>
+        <article class="learning-card">
+          <div class="card-top"><span class="card-icon purple">🧠</span><span class="tag">Məşq</span></div>
+          <h3>Yadda saxla</h3><p>Öyrəndiyin hərfləri təkrarla və yaddaşını gücləndir.</p><a href="#quiz">Testə keç <b>→</b></a>
+          <div class="dots-art">•••</div>
+        </article>
+        <article class="learning-card">
+          <div class="card-top"><span class="card-icon orange">📷</span><span class="tag">Kamera</span></div>
+          <h3>Əlini kameraya göstər</h3><p>Kamera ilə əl görüntüsünü və əl nöqtələrini yoxla.</p><a href="#camera">Kameranı aç <b>→</b></a>
+          <div class="camera-art">◉</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section alphabet-section" id="alphabet">
+      <div class="section-heading"><div><div class="eyebrow">ƏLİFBA</div><h2>Hərflərlə <span>tanış ol</span></h2></div><p>Hər hansı hərfin üzərinə toxunaraq məşq kartını aç.</p></div>
+      <div class="alphabet-tools"><input id="letterSearch" type="search" placeholder="Hərf axtar... (məs. Ə)" aria-label="Hərf axtar"><span id="letterCount">32 hərf</span></div>
+      <div class="alphabet-grid" id="alphabetGrid"></div>
+      <div class="letter-detail" id="letterDetail"><div class="detail-letter">A</div><div><span class="eyebrow">SEÇİLMİŞ HƏRF</span><h3 id="detailTitle">A hərfi</h3><p id="detailText">Bu kart məşq üçün nəzərdə tutulub. Hərfin işarə formasını müəlliminizin təsdiqlədiyi etibarlı mənbə ilə müqayisə edin.</p></div><button class="small-button" id="practiceLetter">Bu hərfi məşq et ↗</button></div>
+    </section>
+
+
+    <section class="section quiz-section" id="quiz">
+      <div class="section-heading"><div><div class="eyebrow">BİLİYİNİ YOXLA</div><h2>Kiçik bir <span>test et</span></h2></div><p>Suallara cavab ver və nəticəni dərhal gör.</p></div>
+      <div class="quiz-card"><div class="quiz-progress"><span id="quizStep">SUAL 1 / 3</span><div><i id="progressBar"></i></div></div><h3 id="question">İşarə dili nə üçün istifadə olunur?</h3><div class="answers" id="answers"></div><div class="quiz-bottom"><span id="quizFeedback">Cavab variantlarından birini seç.</span><button class="small-button" id="nextQuestion" disabled>Növbəti sual →</button></div></div>
+    </section>
+
+    <section class="section about-section" id="about">
+      <div class="about-box"><div><div class="eyebrow">LAYİHƏ HAQQINDA</div><h2>Texnologiya hamı üçün<br><span>əlçatan olmalıdır.</span></h2><p>AI SignClass məktəblərdə və universitetlərdə Azərbaycan işarə dilinin öyrənilməsini dəstəkləmək üçün hazırlanmış tədris layihəsidir. Məqsəd eşitmə məhdudiyyətli və eşidən insanlar arasında ünsiyyətə töhfə verməkdir.</p></div><div class="about-symbol">✋<span>Birlikdə öyrənək.</span></div></div>
+      <div class="disclaimer">Qeyd: Bu saytın hazırkı versiyası tədris prototipidir. Əlifba kartları tanışlıq və məşq interfeysidir; işarələrin vizual təsdiqi və real süni intellekt tanıması üçün mütəxəssis tərəfindən yoxlanmış məlumat dəsti və ayrıca öyrədilmiş model tələb olunur.</div>
+    </section>
+  </main>
+  <footer><a class="brand" href="#home"><span class="brand-mark">✋</span><span>AI <b>SignClass</b></span></a><span>İnklüziv təhsil üçün hazırlanıb · 2026 · Əlifba nümunələri: AzSLD (Alishzade, Hasanov), CC BY 4.0</span><a href="#home">Yuxarı qayıt ↑</a></footer>
+  <script>
+const alphabet = ["A","B","C","Ç","D","E","Ə","F","G","Ğ","H","X","I","İ","J","K","Q","L","M","N","O","Ö","P","R","S","Ş","T","U","Ü","V","Y","Z"];
+
+const grid = document.getElementById("alphabetGrid");
+const detailLetter = document.querySelector(".detail-letter");
+
+function renderAlphabet(filter = "") {
+  grid.innerHTML = "";
+  const filtered = alphabet.filter(x =>
+    x.toLocaleLowerCase("az").includes(filter.toLocaleLowerCase("az"))
+  );
+
+  filtered.forEach(letter => {
+    const b = document.createElement("button");
+    b.className = "letter-tile" + (letter === detailLetter.textContent ? " selected" : "");
+    b.innerHTML = `<strong>${letter}</strong><small>Hərf</small>`;
+    b.addEventListener("click", () => selectLetter(letter));
+    grid.appendChild(b);
+  });
+
+  document.getElementById("letterCount").textContent = `${filtered.length} hərf`;
+}
+
+function selectLetter(letter) {
+  detailLetter.textContent = letter;
+  document.getElementById("detailTitle").textContent = letter + " hərfi";
+  document.getElementById("detailText").textContent =
+    `${letter} hərfi üzrə məşq seçildi. Kamera bölməsində bu hərfi seçib nümunə yaza bilərsən.`;
+  renderAlphabet(document.getElementById("letterSearch").value);
+}
+
+renderAlphabet();
+
+document.getElementById("letterSearch").addEventListener("input", e => {
+  renderAlphabet(e.target.value);
+});
+
+document.getElementById("practiceLetter").addEventListener("click", () => {
+  document.getElementById("camera").scrollIntoView({ behavior: "smooth" });
+});
+
+document.getElementById("menuToggle").addEventListener("click", () => {
+  document.getElementById("navLinks").classList.toggle("open");
+});
+
+document.querySelectorAll("#navLinks a").forEach(a => {
+  a.addEventListener("click", () => {
+    document.getElementById("navLinks").classList.remove("open");
+  });
+});
+
+// TEST BÖLMƏSİ
+
+const questions = [
+  {
+    q: "İşarə dili nə üçün istifadə olunur?",
+    a: ["Ünsiyyət qurmaq üçün", "Yalnız rəqs etmək üçün", "Rəqəmləri hesablamaq üçün", "Kompüteri söndürmək üçün"],
+    c: 0,
+    why: "İşarə dili vizual ünsiyyət dilidir."
+  },
+  {
+    q: "AI SignClass layihəsinin əsas məqsədi nədir?",
+    a: ["Oyun yaratmaq", "İşarə dilinin öyrənilməsini dəstəkləmək", "Şəkil redaktə etmək", "Musiqi dinləmək"],
+    c: 1,
+    why: "Layihə işarə dilinin öyrənilməsinə dəstək verir."
+  },
+  {
+    q: "Kamera laboratoriyası nə edə bilir?",
+    a: ["Bütün cümlələri tərcümə edir", "İnsanın fikrini oxuyur", "Əli və əsas nöqtələrini aşkar edir", "Səsi dəyişir"],
+    c: 2,
+    why: "Hazırkı versiya əlin əsas nöqtələrini izləyir."
+  }
+];
+
+let qi = 0;
+let score = 0;
+let answered = false;
+
+function showQuestion() {
+  const q = questions[qi];
+  answered = false;
+
+  document.getElementById("quizStep").textContent =
+    `SUAL ${qi + 1} / ${questions.length}`;
+
+  document.getElementById("progressBar").style.width =
+    `${(qi + 1) / questions.length * 100}%`;
+
+  document.getElementById("question").textContent = q.q;
+  document.getElementById("quizFeedback").textContent =
+    "Cavab variantlarından birini seç.";
+
+  document.getElementById("nextQuestion").disabled = true;
+  document.getElementById("nextQuestion").textContent =
+    qi === questions.length - 1 ? "Nəticəni göstər" : "Növbəti sual →";
+
+  const box = document.getElementById("answers");
+  box.innerHTML = "";
+
+  q.a.forEach((a, i) => {
+    const b = document.createElement("button");
+    b.className = "answer";
+    b.textContent = a;
+    b.addEventListener("click", () => chooseAnswer(i));
+    box.appendChild(b);
+  });
+}
+
+function chooseAnswer(i) {
+  if (answered) return;
+  answered = true;
+
+  const q = questions[qi];
+  const buttons = [...document.querySelectorAll(".answer")];
+
+  buttons.forEach((b, n) => {
+    b.disabled = true;
+    if (n === q.c) b.classList.add("correct");
+    if (n === i && i !== q.c) b.classList.add("wrong");
+  });
+
+  if (i === q.c) score++;
+
+  document.getElementById("quizFeedback").textContent =
+    (i === q.c ? "Düzgün cavab! " : "Bu dəfə düzgün deyil. ") + q.why;
+
+  document.getElementById("nextQuestion").disabled = false;
+}
+
+document.getElementById("nextQuestion").addEventListener("click", () => {
+  if (qi < questions.length - 1) {
+    qi++;
+    showQuestion();
+  } else {
+    document.getElementById("question").textContent =
+      `Test tamamlandı: ${score} / ${questions.length}`;
+
+    document.getElementById("answers").innerHTML =
+      '<button class="answer" id="restartQuiz">Yenidən başla</button>';
+
+    document.getElementById("restartQuiz").addEventListener("click", () => {
+      qi = 0;
+      score = 0;
+      showQuestion();
+    });
+
+    document.getElementById("quizFeedback").textContent =
+      score === 3 ? "Əla nəticə!" : "Davam et, yenidən məşq edə bilərsən.";
+
+    document.getElementById("nextQuestion").disabled = true;
+    document.getElementById("nextQuestion").textContent = "Bitdi";
+  }
+});
+
+showQuestion();
+
+// KAMERA VƏ MEDIAPIPE ƏL İZLƏMƏ SİSTEMİ
+
+const video = document.getElementById("webcam");
+const canvas = document.getElementById("overlay");
+const ctx = canvas.getContext("2d");
+
+const startBtn = document.getElementById("startCamera");
+const stopBtn = document.getElementById("stopCamera");
+const statusEl = document.getElementById("cameraStatus");
+const placeholder = document.getElementById("cameraPlaceholder");
+const help = document.getElementById("cameraHelp");
+
+let stream = null;
+let landmarker = null;
+let running = false;
+let lastVideoTime = -1;
+let raf = 0;
+
+const connections = [
+  [0,1],[1,2],[2,3],[3,4],
+  [0,5],[5,6],[6,7],[7,8],
+  [5,9],[9,10],[10,11],[11,12],
+  [9,13],[13,14],[14,15],[15,16],
+  [13,17],[17,18],[18,19],[19,20],
+  [0,17]
+];
+
+async function setupLandmarker() {
+  if (landmarker) return landmarker;
+
+  statusEl.textContent = "AI modeli yüklənir...";
+
+  const mp = await import(
+    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm"
+  );
+
+  const vision = await mp.FilesetResolver.forVisionTasks(
+    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+  );
+
+  const options = {
+    baseOptions: {
+      modelAssetPath:
+        "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"
+    },
+    runningMode: "VIDEO",
+    numHands: 2
+  };
+
+  try {
+    landmarker = await mp.HandLandmarker.createFromOptions(
+      vision,
+      {
+        ...options,
+        baseOptions: {
+          ...options.baseOptions,
+          delegate: "GPU"
+        }
+      }
+    );
+  } catch (error) {
+    console.warn("GPU işləmədi, CPU yoxlanılır:", error);
+
+    landmarker = await mp.HandLandmarker.createFromOptions(
+      vision,
+      {
+        ...options,
+        baseOptions: {
+          ...options.baseOptions,
+          delegate: "CPU"
+        }
+      }
+    );
+  }
+
+  return landmarker;
+}
+
+  
+
+function drawResults(result) {
+  const w = video.videoWidth;
+  const h = video.videoHeight;
+
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
+
+  ctx.clearRect(0, 0, w, h);
+
+  let count = 0;
+
+  (result.landmarks || []).forEach(hand => {
+    count++;
+
+    ctx.lineWidth = Math.max(2, w / 260);
+    ctx.strokeStyle = "#5de0bd";
+    ctx.fillStyle = "#fff";
+
+    connections.forEach(([a, b]) => {
+      ctx.beginPath();
+      ctx.moveTo(hand[a].x * w, hand[a].y * h);
+      ctx.lineTo(hand[b].x * w, hand[b].y * h);
+      ctx.stroke();
+    });
+
+    hand.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(
+        p.x * w,
+        p.y * h,
+        Math.max(3, w / 180),
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
+      ctx.strokeStyle = "#6d65e8";
+      ctx.stroke();
+    });
+  });
+
+  if (window.Tanima) window.Tanima.onFrame(result, w, h);
+
+  statusEl.textContent = count
+    ? `${count} əl aşkarlandı`
+    : "Əl gözlənilir";
+}
+
+async function loop() {
+  if (!running) return;
+
+  if (video.currentTime !== lastVideoTime) {
+    lastVideoTime = video.currentTime;
+
+    try {
+      const result = landmarker.detectForVideo(
+        video,
+        performance.now()
+      );
+
+      drawResults(result);
+    } catch (error) {
+      console.warn(error);
+    }
+  }
+
+  raf = requestAnimationFrame(loop);
+}
+
+startBtn.addEventListener("click", async () => {
+  startBtn.disabled = true;
+  statusEl.textContent = "Yüklənir...";
+
+  help.textContent =
+    "Kamera və əl izləmə modeli hazırlanır. İnternet bağlantısı lazımdır.";
+
+  try {
+    if (!navigator.mediaDevices ||
+        !navigator.mediaDevices.getUserMedia) {
+      throw new Error("Kamera HTTPS bağlantısı tələb edir.");
+    }
+
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user" },
+      audio: false
+    });
+
+    video.srcObject = stream;
+
+    await new Promise(resolve => {
+      video.onloadedmetadata = resolve;
+    });
+
+    await video.play();
+    placeholder.style.display = "none"; // görüntü model yüklənməmiş görünsün
+    await setupLandmarker();
+
+    running = true;
+    stopBtn.disabled = false;
+
+    statusEl.textContent = "Aktiv";
+    help.textContent =
+      "Əlini kameraya göstər. Yaşıl xətlər əl nöqtələrini göstərir.";
+
+    loop();
+
+  } catch (err) {
+    console.error("Kamera xətası:", err);
+
+    if (stream) {
+      stream.getTracks().forEach(t => t.stop());
+    }
+
+    stream = null;
+    video.srcObject = null;
+    startBtn.disabled = false;
+    statusEl.textContent = "Xəta";
+
+    if (err.name === "NotAllowedError" ||
+        err.name === "PermissionDeniedError") {
+      help.textContent =
+        "Chrome sayt icazələrindən Camera → Allow seç.";
+    } else if (err.name === "NotFoundError") {
+      help.textContent = "Kamera tapılmadı.";
+    } else {
+      help.textContent =
+        "Kamera açıla bilmədi: " + err.message;
+    }
+
+    placeholder.style.display = "flex";
+  }
+});
+
+stopBtn.addEventListener("click", () => {
+  running = false;
+  cancelAnimationFrame(raf);
+  if (window.Tanima) window.Tanima.stop();
+
+  if (stream) {
+    stream.getTracks().forEach(t => t.stop());
+  }
+
+  stream = null;
+  video.srcObject = null;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  placeholder.style.display = "flex";
+  startBtn.disabled = false;
+  stopBtn.disabled = true;
+
+  statusEl.textContent = "Dayandırıldı";
+  help.textContent = "Kamera söndürüldü.";
+});
+
+</script>
+  <script>
+// HƏRF TANIMA (K ən yaxın qonşu) — nümunələr əl nöqtələrindən yığılır
+(function () {
+  const KEY = "signclass-samples-v1";
+  const K = 5;
+  const LIMIT = 1.0;   // bundan uzaq nümunə "tanınmadı" sayılır (kiçiltsən, daha sərt olar)
+  let samples = [];    // { l: hərf, v: [63 rəqəm] }
+  let recording = 0, lastSaved = 0, history = [];
+  let held = null, heldSince = 0, typed = null, goneSince = 0;
+
+  // Nöqtələri əlin yerindən və ölçüsündən asılı olmayan vəziyyətə gətirir
+  function features(hand, w, h, isLeft) {
+    const o = hand[0];
+    const pts = hand.map(p => [
+      (p.x - o.x) * w * (isLeft ? -1 : 1),
+      (p.y - o.y) * h,
+      (p.z - o.z) * w
+    ]);
+    const size = Math.max(...pts.map(p => Math.hypot(p[0], p[1], p[2]))) || 1;
+    return pts.flat().map(n => Math.round(n / size * 1000) / 1000);
+  }
+
+  function classify(v, data) {
+    const near = data
+      .map(s => ({ l: s.l, d: Math.sqrt(s.v.reduce((a, n, i) => a + (n - v[i]) ** 2, 0)) }))
+      .sort((a, b) => a.d - b.d)
+      .slice(0, K)
+      .filter(s => s.d < LIMIT);
+    if (near.length < 3) return null;
+    const votes = {};
+    near.forEach(s => votes[s.l] = (votes[s.l] || 0) + 1);
+    const [letter, n] = Object.entries(votes).sort((a, b) => b[1] - a[1])[0];
+    return n >= 3 ? letter : null;
+  }
+
+  if (typeof module !== "undefined") { module.exports = { features, classify }; return; }
+
+  const $ = id => document.getElementById(id);
+
+  function merge(list) {
+    const seen = new Set(samples.map(s => JSON.stringify(s)));
+    list.forEach(s => {
+      const key = JSON.stringify(s);
+      if (s && s.l && Array.isArray(s.v) && s.v.length === 63 && !seen.has(key)) {
+        seen.add(key);
+        samples.push(s);
+      }
+    });
+  }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(samples)); }
+    catch (e) { console.warn("Yaddaşa yazmaq olmadı", e); }
+    info();
+  }
+
+  function info() {
+    const letter = $("trainLetter").value;
+    const count = samples.filter(s => s.l === letter).length;
+    const letters = new Set(samples.map(s => s.l)).size;
+    $("sampleInfo").textContent = `${letter}: ${count} nümunə • Cəmi ${letters} hərf`;
+  }
+
+  // Hazır bazadan (AzSLD, ZIP) statik hərflərin idxalı
+  const DYNAMIC = ["Ç","D","G","K","Ö","Ü","Y","Z"]; // hərəkətli hərflər şəkildən öyrənilmir
+  $("zipFile").addEventListener("change", async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const say = t => $("zipInfo").textContent = t;
+    try {
+      say("Fayl açılır...");
+      const zip = await import("https://cdn.jsdelivr.net/npm/@zip.js/zip.js@2.7.45/+esm");
+      const entries = await new zip.ZipReader(new zip.BlobReader(file)).getEntries();
+      const groups = {};
+      entries.forEach(en => {
+        if (en.directory || !/\.(jpe?g|png)$/i.test(en.filename) || en.filename.includes("__MACOSX")) return;
+        const l = en.filename.normalize("NFC").split("/").slice(0, -1).reverse().find(p => alphabet.includes(p));
+        if (l && !DYNAMIC.includes(l)) (groups[l] = groups[l] || []).push(en);
+      });
+      const names = Object.keys(groups);
+      if (!names.length) return say("Bu ZIP-də hərf qovluqlarında şəkil tapılmadı.");
+
+      const mp = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm");
+      const vision = await mp.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+      const detector = await mp.HandLandmarker.createFromOptions(vision, {
+        baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task" },
+        runningMode: "IMAGE", numHands: 1
+      });
+
+      let done = 0;
+      for (const l of names) {
+        const found = [], list = groups[l];
+        const step = Math.max(1, Math.floor(list.length / 60)); // müxtəlif adamlardan seçmək üçün
+        for (let i = 0; i < list.length && found.length < 30; i += step) {
+          try {
+            const img = await createImageBitmap(await list[i].getData(new zip.BlobWriter()));
+            const r = detector.detect(img);
+            if (r.landmarks && r.landmarks[0]) {
+              const side = (r.handedness || r.handednesses || [])[0];
+              found.push({ l, v: features(r.landmarks[0], img.width, img.height, side && side[0].categoryName === "Left") });
+            }
+            img.close();
+          } catch (err) { console.warn(err); }
+          say(`${l}: ${found.length} nümunə (${done + 1}/${names.length} hərf)`);
+        }
+        if (found.length) { samples = samples.filter(s => s.l !== l).concat(found); done++; }
+      }
+      detector.close();
+      save();
+      say(`Hazırdır: ${done} hərf yükləndi. İndi "Faylı endir" basın.`);
+    } catch (err) {
+      console.error(err);
+      say("Yükləmək alınmadı: " + err.message);
+    }
+  });
+
+  window.Tanima = {
+    onFrame(result, w, h) {
+      const hand = result.landmarks && result.landmarks[0];
+      if (!hand) {
+        history = []; held = null; $("prediction").textContent = "—";
+        const now = performance.now();
+        if (!goneSince) goneSince = now;
+        if (now - goneSince > 300) typed = null;
+        const t = $("outText");
+        if (now - goneSince > 2000 && t.value && !t.value.endsWith(" ")) t.value += " ";
+        return;
+      }
+      goneSince = 0;
+
+      const side = (result.handedness || result.handednesses || [])[0];
+      const v = features(hand, w, h, side && side[0].categoryName === "Left");
+
+      if (recording > 0) {
+        if (performance.now() - lastSaved > 100) {
+          lastSaved = performance.now();
+          samples.push({ l: $("trainLetter").value, v });
+          recording--;
+          $("prediction").textContent = `Yazılır... ${recording}`;
+          if (recording === 0) save();
+        }
+        return;
+      }
+
+      // Titrəməsin deyə son 12 kadrın çoxluğu götürülür
+      history.push(classify(v, samples));
+      if (history.length > 12) history.shift();
+      const best = history.filter(x => x && history.filter(y => y === x).length >= 8)[0];
+      $("prediction").textContent = best || "?";
+
+      if (!best) { held = null; return; }
+      if (best !== held) { held = best; heldSince = performance.now(); }
+      else if (best !== typed && performance.now() - heldSince > 1000) {
+        $("outText").value += best;
+        typed = best;
+      }
+    },
+    stop() { recording = 0; history = []; held = typed = null; goneSince = 0; $("prediction").textContent = "—"; }
+  };
+
+  $("addSpace").addEventListener("click", () => $("outText").value += " ");
+  $("backspace").addEventListener("click", () => $("outText").value = $("outText").value.slice(0, -1));
+  $("clearText").addEventListener("click", () => $("outText").value = "");
+  $("copyText").addEventListener("click", () => {
+    navigator.clipboard.writeText($("outText").value)
+      .then(() => $("sampleInfo").textContent = "Mətn kopyalandı.")
+      .catch(() => $("sampleInfo").textContent = "Kopyalamaq alınmadı, mətni əl ilə seçin.");
+  });
+
+  alphabet.forEach(l => $("trainLetter").add(new Option(l, l)));
+  $("trainLetter").addEventListener("change", () => { recording = 0; info(); });
+
+  $("recordSample").addEventListener("click", () => {
+    if ($("stopCamera").disabled) { $("sampleInfo").textContent = "Əvvəlcə kameranı başlat."; return; }
+    $("prediction").textContent = "Hazırlaş...";
+    recording = 0;
+    setTimeout(() => { recording = 30; }, 2000);
+  });
+
+  $("deleteSample").addEventListener("click", () => {
+    const l = $("trainLetter").value;
+    if (!confirm(`${l} hərfinin nümunələri bu cihazdan silinsin?`)) return;
+    samples = samples.filter(s => s.l !== l);
+    save();
+  });
+
+  $("exportSamples").addEventListener("click", () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(samples)], { type: "application/json" }));
+    a.download = "samples.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
+  try { merge(JSON.parse(localStorage.getItem(KEY)) || []); } catch (e) { console.warn(e); }
+  info();
+  fetch("samples.json", { cache: "no-store" })
+    .then(r => r.ok ? r.json() : [])
+    .then(list => { merge(list); info(); })
+    .catch(() => {});
+})();
+
+</script>
+<script>
+// SÖZ REJİMİ: hərəkətli jestlər. Əl görünəndən itənə qədər olan hərəkət bir jest sayılır.
+(function () {
+  const KEY = "signclass-words-v1", N = 20, LIMIT = 2.2, MIN = 3; // LIMIT kiçildikcə tanıma sərtləşir
+  const $ = id => document.getElementById(id);
+  const letters = window.Tanima;
+  let words = [], frames = [], gone = 0, start = 0, training = null;
+  try { words = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { console.warn(e); }
+
+  function vector(result, w, h) {
+    const v = new Array(130).fill(0);
+    const sides = result.handedness || result.handednesses || [];
+    (result.landmarks || []).slice(0, 2).forEach((hand, i) => {
+      const left = sides[i] && sides[i][0].categoryName === "Left";
+      const at = left ? 65 : 0, o = hand[0];
+      const pts = hand.map(p => [(p.x - o.x) * w, (p.y - o.y) * h]);
+      const size = Math.max(...pts.map(p => Math.hypot(p[0], p[1]))) || 1;
+      pts.flat().forEach((n, k) => v[at + k] = n / size * 0.5);
+      v[at + 42] = o.x * 3; v[at + 43] = o.y * 3; // əlin ekrandakı yeri (hərəkət)
+      v[at + 44] = 1;                             // bu əl görünür
+    });
+    return v;
+  }
+  const resample = f => Array.from({ length: N }, (_, i) =>
+    f[Math.round(i * (f.length - 1) / (N - 1))].map(n => Math.round(n * 100) / 100));
+  const distance = (a, b) => a.reduce((s, f, i) =>
+    s + Math.sqrt(f.reduce((t, n, k) => t + (n - b[i][k]) ** 2, 0)), 0) / N;
+
+  const info = text => $("wordInfo").textContent = text ||
+    "Öyrədilən sözlər: " + ([...new Set(words.map(x => x.w))]
+      .map(w => `${w} (${words.filter(x => x.w === w).length})`).join(", ") || "yoxdur");
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(words)); } catch (e) { info("Yaddaş doludur."); return; }
+    info();
+  }
+
+  function finish() {
+    if (frames.length < 8) { frames = []; return; }
+    const seq = resample(frames); frames = [];
+    if (training) {
+      words.push({ w: training, s: seq }); save();
+      info(`"${training}" yazıldı: ${words.filter(x => x.w === training).length} dəfə. Ən azı ${MIN} dəfə yazın.`);
+      training = null; return;
+    }
+    const near = words.map(x => ({ w: x.w, d: distance(seq, x.s) })).sort((a, b) => a.d - b.d)[0];
+    if (near && near.d < LIMIT) {
+      const t = $("outText");
+      t.value += (t.value && !t.value.endsWith(" ") ? " " : "") + near.w;
+      $("prediction").textContent = near.w;
+    } else $("prediction").textContent = "?";
+  }
+
+  window.Tanima = {
+    onFrame(result, w, h) {
+      if (!$("wordMode").checked) return letters.onFrame(result, w, h);
+      const now = performance.now();
+      if (result.landmarks && result.landmarks.length) {
+        if (!frames.length) start = now;
+        frames.push(vector(result, w, h)); gone = 0;
+        $("prediction").textContent = "...";
+        if (now - start > 6000) finish();
+      } else if (frames.length) {
+        if (!gone) gone = now;
+        if (now - gone > 500) finish();
+      }
+    },
+    stop() { frames = []; training = null; letters.stop(); }
+  };
+
+  $("wordMode").addEventListener("change", () => { frames = []; training = null; letters.stop(); });
+  $("recordWord").addEventListener("click", () => {
+    const w = $("wordName").value.trim();
+    if (!w) return info("Əvvəlcə sözü yazın.");
+    if ($("stopCamera").disabled) return info("Əvvəlcə kameranı başlat.");
+    $("wordMode").checked = true; training = w; frames = [];
+    info("Əli kameradan çəkin, sonra jesti göstərib əli yenə çəkin.");
+  });
+  $("deleteWord").addEventListener("click", () => {
+    const w = $("wordName").value.trim();
+    if (!w || !confirm(`"${w}" silinsin?`)) return;
+    words = words.filter(x => x.w !== w); save();
+  });
+  info();
+})();
+</script>
+</body>
+</html>
